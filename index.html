@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel ALECE · Técnico Legislativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF6EF;
+  --paper:#FFFFFF;
+  --ink:#1E2A38;
+  --navy:#1E3552;
+  --navy-2:#294567;
+  --amber:#C08829;
+  --amber-soft:#F3E3C2;
+  --teal:#3E7C6B;
+  --teal-soft:#DCEAE5;
+  --line:#E6DFD1;
+  --muted:#7C7466;
+  --danger:#A6402F;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{ font-family:'Fraunces',serif; letter-spacing:-0.01em; }
+.wrap{ max-width:920px; margin:0 auto; padding:20px 16px 80px; }
+
+/* Header */
+header.top{
+  position:sticky; top:0; z-index:20;
+  background:rgba(250,246,239,0.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{ max-width:920px; margin:0 auto; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.brand{ display:flex; flex-direction:column; }
+.brand .eyebrow{ font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--muted); font-weight:600; }
+.brand h1{ font-size:20px; margin:0; color:var(--navy); font-weight:600; }
+.countdown{ text-align:right; }
+.countdown .num{ font-family:'Fraunces',serif; font-size:30px; font-weight:700; color:var(--danger); line-height:1; }
+.countdown .lbl{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+
+/* Peso bar - signature element */
+.peso-bar{ display:flex; height:34px; border-radius:10px; overflow:hidden; margin-top:14px; box-shadow: inset 0 0 0 1px var(--line); }
+.peso-seg{ display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; }
+.peso-legend{ display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:8px; font-size:12px; color:var(--muted); }
+.peso-legend span{ display:inline-flex; align-items:center; gap:6px; }
+.dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+/* Tabs */
+nav.tabs{ display:flex; gap:6px; margin:22px 0 18px; overflow-x:auto; padding-bottom:2px; }
+nav.tabs button{
+  border:1px solid var(--line); background:var(--paper); color:var(--navy);
+  padding:9px 14px; border-radius:999px; font-family:'Inter',sans-serif; font-weight:600; font-size:13px;
+  cursor:pointer; white-space:nowrap; transition:all .15s ease;
+}
+nav.tabs button.active{ background:var(--navy); color:#fff; border-color:var(--navy); }
+
+.panel{ display:none; }
+.panel.active{ display:block; animation:fade .25s ease; }
+@keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+/* Cards */
+.card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:14px; }
+.card h2{ margin:0 0 4px; font-size:18px; color:var(--navy); }
+.card .sub{ font-size:12.5px; color:var(--muted); margin-bottom:12px; }
+
+/* Dashboard grid */
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:600px){ .grid2{ grid-template-columns:1fr; } }
+.stat{ background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+.stat .big{ font-family:'Fraunces',serif; font-size:26px; font-weight:700; color:var(--navy); }
+.stat .lbl{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; }
+.bar-track{ height:8px; background:var(--line); border-radius:6px; margin-top:10px; overflow:hidden; }
+.bar-fill{ height:100%; background:var(--teal); border-radius:6px; transition:width .3s ease; }
+
+.alert{ display:flex; gap:10px; align-items:flex-start; background:var(--amber-soft); border:1px solid #E4C787; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.5; }
+.alert b{ color:#8A5F14; }
+
+/* Discipline blocks in content tab */
+.disc{ border:1px solid var(--line); border-radius:var(--radius); margin-bottom:12px; background:var(--paper); overflow:hidden; }
+.disc-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; cursor:pointer; gap:10px; }
+.disc-head:hover{ background:#FBF9F4; }
+.disc-title{ display:flex; align-items:center; gap:10px; }
+.badge{ font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; padding:3px 8px; border-radius:6px; color:#fff; }
+.disc-name{ font-weight:700; font-size:14.5px; color:var(--navy); }
+.disc-pts{ font-size:12px; color:var(--muted); }
+.disc-progress{ display:flex; align-items:center; gap:10px; min-width:120px; }
+.disc-progress .bar-track{ width:70px; margin:0; }
+.chev{ transition:transform .2s ease; color:var(--muted); }
+.disc.open .chev{ transform:rotate(180deg); }
+.disc-body{ display:none; padding:0 16px 14px; }
+.disc.open .disc-body{ display:block; }
+.topic{ padding:8px 0; border-top:1px dashed var(--line); }
+.topic:first-child{ border-top:none; }
+.topic-h{ font-weight:700; font-size:13px; color:var(--ink); margin-bottom:2px; }
+.sub-item{ display:flex; align-items:flex-start; gap:9px; padding:5px 0 5px 6px; font-size:13px; line-height:1.4; }
+.sub-item input{ margin-top:3px; accent-color:var(--teal); width:15px; height:15px; flex-shrink:0; cursor:pointer; }
+.sub-item label{ cursor:pointer; }
+.sub-item.done label{ color:var(--muted); text-decoration:line-through; }
+
+/* Week plan */
+.week{ border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); margin-bottom:12px; overflow:hidden;}
+.week-head{ padding:14px 16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+.week-head:hover{ background:#FBF9F4; }
+.week-tag{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal); }
+.week-title{ font-weight:700; color:var(--navy); font-size:15px; margin-top:2px; }
+.week-dates{ font-size:12px; color:var(--muted); }
+.week-body{ display:none; padding:0 16px 16px; font-size:13.5px; line-height:1.6; }
+.week.open .week-body{ display:block; }
+.week ul{ margin:6px 0; padding-left:18px; }
+.week li{ margin-bottom:4px; }
+.pill-row{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+.pill{ font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--teal-soft); color:var(--teal); }
+.pill.hi{ background:var(--amber-soft); color:#8A5F14; }
+
+/* checklist redação */
+.checklist li{ list-style:none; display:flex; gap:8px; align-items:flex-start; padding:5px 0; font-size:13.5px; }
+.checklist input{ margin-top:3px; accent-color:var(--navy); }
+.checklist{ padding-left:0; margin:8px 0; }
+
+footer.note{ text-align:center; font-size:11.5px; color:var(--muted); margin-top:30px; }
+.reset-btn{ background:none; border:1px solid var(--line); color:var(--muted); font-size:12px; padding:6px 12px; border-radius:8px; cursor:pointer; }
+.reset-btn:hover{ border-color:var(--danger); color:var(--danger); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="eyebrow">ALECE · Edital 01/2026 · IDECAN</span>
+      <h1>Painel de Foco — Técnico Legislativo</h1>
+    </div>
+    <div class="countdown">
+      <div class="num" id="daysLeft">--</div>
+      <div class="lbl">dias até a prova</div>
+    </div>
+  </div>
+  <div class="wrap" style="padding-top:0; padding-bottom:14px;">
+    <div class="peso-bar" id="pesoBar"></div>
+    <div class="peso-legend" id="pesoLegend"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="dash">Painel</button>
+    <button class="tab-btn" data-tab="conteudo">Conteúdo</button>
+    <button class="tab-btn" data-tab="plano">Plano Semanal</button>
+    <button class="tab-btn" data-tab="redacao">Discursiva</button>
+    <button class="tab-btn" data-tab="tecnicas">Técnicas</button>
+  </nav>
+
+  <!-- PAINEL -->
+  <section class="panel active" id="tab-dash">
+    <div class="alert" style="margin-bottom:14px;">
+      <span>🎯</span>
+      <div><b>Regra de ouro:</b> Conhecimentos Específicos vale 60 pontos — mais que todas as outras matérias somadas. Se o tempo apertar em algum dia, é ali que o bloco de estudo deve ir. As disciplinas gerais só precisam bater o mínimo de corte (não zerar) — não vale a pena virar noite nelas.</div>
+    </div>
+
+    <div class="grid2">
+      <div class="stat">
+        <div class="big" id="overallPct">0%</div>
+        <div class="lbl">Progresso geral do edital</div>
+        <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat">
+        <div class="big" id="especificosPct">0%</div>
+        <div class="lbl">Progresso · Conhecimentos Específicos (60 pts)</div>
+        <div class="bar-track"><div class="bar-fill" id="especificosBar" style="width:0%; background:var(--navy);"></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2>Corte mínimo do edital — não pode zerar</h2>
+      <div class="sub">Metas de piso, não de teto. Bata isso primeiro, o resto é lucro.</div>
+      <ul class="checklist">
+        <li><input type="checkbox" data-min="min1"><label>Mínimo 1,0 ponto em cada disciplina de Conhecimentos Gerais (Português / Raciocínio Lógico / Legislação e Ética)</label></li>
+        <li><input type="checkbox" data-min="min2"><label>Mínimo 2,0 pontos em Conhecimentos Específicos (piso baixo — foco real é maximizar, não só passar)</label></li>
+        <li><input type="checkbox" data-min="min3"><label>Mínimo 12,0 pontos na Redação Discursiva (60% da prova de redação)</label></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Onde estão os pontos hoje</h2>
+      <div class="sub">16/08/2026 · manhã · 4h de prova · 30+5+5+5 questões objetivas + 1 discursiva</div>
+      <div id="pointsTable"></div>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO -->
+  <section class="panel" id="tab-conteudo">
+    <div class="card" style="margin-bottom:16px;">
+      <h2>Edital verticalizado</h2>
+      <div class="sub">Marque conforme revisa. O progresso alimenta o painel automaticamente e fica salvo neste navegador.</div>
+      <button class="reset-btn" onclick="resetAll()">Zerar todo o progresso</button>
+    </div>
+    <div id="disciplines"></div>
+  </section>
+
+  <!-- PLANO SEMANAL -->
+  <section class="panel" id="tab-plano">
+    <div class="card">
+      <h2>Estratégia até 16/08 — 25 dias, tempo fragmentado</h2>
+      <div class="sub">4 fases. Específicos sempre em primeiro lugar; matérias gerais em manutenção mínima; discursiva treinada toda semana, nunca deixada para o fim.</div>
+    </div>
+    <div id="weeks"></div>
+  </section>
+
+  <!-- REDAÇÃO -->
+  <section class="panel" id="tab-redacao">
+    <div class="card">
+      <h2>Discursiva — tema geral/atualidades, 20 a 30 linhas, vale 20 pontos</h2>
+      <div class="sub">Meta: 12+ pontos (60%). Isso se conquista com estrutura fixa e repertório reciclável, não com inspiração de última hora.</div>
+      <b style="color:var(--navy); font-size:13.5px;">Estrutura fixa para 20–30 linhas</b>
+      <ul class="checklist">
+        <li><input type="checkbox"><label><b>Linhas 1–5 (Introdução):</b> contextualize o tema em 1 frase + apresente sua tese (o que você vai defender) em 1 frase.</label></li>
+        <li><input type="checkbox"><label><b>Linhas 6–20 (Desenvolvimento, 2 parágrafos):</b> 1 argumento por parágrafo, cada um com: afirmação → justificativa → exemplo/dado institucional (serviço público, administração, cidadania).</label></li>
+        <li><input type="checkbox"><label><b>Linhas 21–30 (Conclusão):</b> retome a tese com outras palavras + proponha um encaminhamento concreto (o que deveria ser feito).</label></li>
+      </ul>
+      <b style="color:var(--navy); font-size:13.5px;">Checklist de correção (use depois de cada treino)</b>
+      <ul class="checklist">
+        <li><input type="checkbox"><label>Respondeu exatamente o que foi pedido no comando da questão?</label></li>
+        <li><input type="checkbox"><label>Ficou dentro de 20–30 linhas (nem menos, nem mais)?</label></li>
+        <li><input type="checkbox"><label>Impessoalidade e norma culta (nada de gírias, 1ª pessoa do plural quando precisar)?</label></li>
+        <li><input type="checkbox"><label>Cada parágrafo tem só uma ideia central?</label></li>
+        <li><input type="checkbox"><label>Sem vícios de linguagem: redundância, prolixidade, ambiguidade?</label></li>
+        <li><input type="checkbox"><label>Conclusão traz um fechamento propositivo, não repete a introdução igual?</label></li>
+      </ul>
+      <b style="color:var(--navy); font-size:13.5px;">Banco de repertório reciclável (temas prováveis: ética pública, LGPD/transparência, atendimento ao cidadão, modernização do serviço público)</b>
+      <ul class="checklist">
+        <li><input type="checkbox"><label>Princípios constitucionais da Administração Pública (legalidade, impessoalidade, moralidade, publicidade, eficiência) — cabem em quase qualquer tema institucional.</label></li>
+        <li><input type="checkbox"><label>LGPD e LAI como exemplos de transparência x proteção de dados.</label></li>
+        <li><input type="checkbox"><label>Ideia de "eficiência com humanização" no atendimento ao público — combina bem com temas de cidadania.</label></li>
+        <li><input type="checkbox"><label>Papel do servidor como elo entre Estado e cidadão (ética, decoro, zelo).</label></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TÉCNICAS -->
+  <section class="panel" id="tab-tecnicas">
+    <div class="card">
+      <h2>Blocos diários para rotina com bebê</h2>
+      <div class="sub">30–45 min totais por dia, divididos — nunca um bloco só. Encaixe nas janelas reais, não num horário fixo idealizado.</div>
+      <ul class="checklist">
+        <li><input type="checkbox"><label><b>Microbloco 1 (10–15 min, de manhã ou numa soneca):</b> 1 subtópico de Conhecimentos Específicos no painel — leitura ativa + marcar o item.</label></li>
+        <li><input type="checkbox"><label><b>Microbloco 2 (10 min, qualquer hora, uma mão livre):</b> flashcards de revisão espaçada (24h / 7 dias / 30 dias) — pode ser feito amamentando ou embalando.</label></li>
+        <li><input type="checkbox"><label><b>Microbloco 3 (10–15 min, à noite):</b> alternar entre questões de Específicos e 1 parágrafo de treino de discursiva.</label></li>
+        <li><input type="checkbox"><label><b>Fim de semana (1 bloco maior, 30–45 min contínuos, quando o bebê permitir):</b> simulado ou redação completa (20–30 linhas cronometradas).</label></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Revisão rápida — como não perder o que já estudou</h2>
+      <ul class="checklist">
+        <li><input type="checkbox"><label><b>Recall ativo, não releitura:</b> antes de reler um tópico, tente lembrar de cabeça em 30 segundos. Só depois confira. Isso fixa muito mais que reler.</label></li>
+        <li><input type="checkbox"><label><b>Regra dos 3 minutos:</b> se não conseguir responder uma questão em 3 min de raciocínio, marque para revisão — não insista, avance.</label></li>
+        <li><input type="checkbox"><label><b>Revisão em áudio:</b> grave resumos de 1–2 min de Legislação Interna e Gestão Documental no celular e ouça durante tarefas do bebê (troca, passeio, mamada).</label></li>
+        <li><input type="checkbox"><label><b>1 caderno de erros só de Específicos:</b> toda questão errada vira 1 linha nesse caderno — é o material mais valioso da reta final.</label></li>
+        <li><input type="checkbox"><label><b>Ciclo 24h / 7 dias / 30 dias:</b> já está estruturado no cabeçalho do edital verticalizado — revise um item nesses três intervalos e ele vai para memória de longo prazo.</label></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Priorização quando o dia falhar</h2>
+      <div class="alert">
+        <span>⚡</span>
+        <div>Se sobrar só 10 minutos no dia: <b>1) Específicos → 2) Discursiva (1 parágrafo) → 3) Legislação Interna da ALECE.</b> Português, Raciocínio Lógico e Ética geral ficam para os dias com mais tempo — o piso de 1,0 ponto ali é baixo e você já tem bagagem de outros concursos.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="note">Painel pessoal — dados salvos apenas neste navegador (localStorage). Progresso não é sincronizado entre dispositivos.</footer>
+
+<script>
+const EXAM_DATE = new Date("2026-08-16T08:00:00");
+
+const DISCIPLINES = [
+  {
+    id:"especificos", name:"Conhecimentos Específicos", pts:60, color:"var(--navy)", hex:"#1E3552", priority:"ALTA",
+    topics:[
+      {h:"Redação Oficial e Revisão de Documentos", items:[
+        "Características da redação oficial: clareza, precisão, concisão, impessoalidade, formalidade padronizada, uniformidade e objetividade",
+        "Princípios e técnicas da redação oficial",
+        "Estrutura, elaboração e padronização de documentos oficiais",
+        "Atas: finalidade, estrutura, linguagem e formalidades",
+        "Memorandos: finalidade, estrutura e elaboração",
+        "Ofícios: finalidade, estrutura, endereçamento, assunto, corpo, fecho e assinatura",
+        "Portarias, atos, circulares, cartas e expedientes correlatos",
+        "Comunicações internas e externas",
+        "E-mails institucionais, memorandos eletrônicos e documentos digitais",
+        "Revisão gramatical aplicada à redação oficial (ortografia, acentuação, pontuação, concordância, regência, crase)",
+        "Vícios de linguagem: redundância, prolixidade, ambiguidade e impropriedades textuais",
+        "Padronização documental: identificação, numeração, timbre, campos obrigatórios e formatação"
+      ]},
+      {h:"Gestão Documental, Arquivologia e Protocolo", items:[
+        "Conceitos de documento, informação, arquivo, processo, pasta, fichário e prontuário",
+        "Fundamentos e princípios arquivísticos",
+        "Ciclo vital dos documentos e Teoria das Três Idades",
+        "Produção, tramitação, utilização e destinação de documentos",
+        "Classificação, avaliação e temporalidade documental",
+        "Arquivos correntes, intermediários e permanentes",
+        "Métodos de arquivamento: alfabético, numérico, cronológico, geográfico e ideográfico",
+        "Sistemas de arquivamento",
+        "Organização, conservação e preservação documental",
+        "Instrumentos de pesquisa: índices, inventários, catálogos, guias e sumários",
+        "Controle de empréstimo, consulta e recuperação da informação",
+        "Protocolo: recebimento, registro, classificação, distribuição, movimentação e expedição de documentos",
+        "Controle e acompanhamento da tramitação documental",
+        "Instrução processual: autuação, juntada, anexação, apensação, incorporação e formação de processos",
+        "Digitalização, arquivos eletrônicos e gestão eletrônica de documentos"
+      ]},
+      {h:"Processo Legislativo e Organização do Poder Legislativo", items:[
+        "Estrutura e organização do Poder Legislativo Estadual",
+        "Mesa Diretora, Presidência, Plenário, Comissões Permanentes e Temporárias",
+        "Bancadas, lideranças, blocos parlamentares e unidades administrativas",
+        "Processo legislativo: conceitos e fases",
+        "Proposições legislativas: projeto de lei, emenda, requerimento, indicação, moção e substitutivo",
+        "Tramitação de proposições: protocolo, autuação, distribuição, pareceres, pauta, votação, redação final, sanção, veto, promulgação e publicação",
+        "Documentos legislativos: atas, pareceres, requerimentos e indicações",
+        "Técnica legislativa e elaboração normativa",
+        "Espécies normativas",
+        "Consolidação e sistematização normativa",
+        "Consulta e acompanhamento de proposições e atos legislativos",
+        "Sistemas informatizados de gestão e tramitação legislativa"
+      ]},
+      {h:"Administração Pública e Serviços Administrativos", items:[
+        "Administração Pública: conceitos e organização administrativa",
+        "Planejamento, organização, direção e controle",
+        "Rotinas e procedimentos administrativos",
+        "Organização e métodos administrativos",
+        "Gestão de processos administrativos",
+        "Processo administrativo: conceitos e noções gerais",
+        "Atos administrativos: noções gerais",
+        "Instrução e análise de processos administrativos",
+        "Elaboração de minutas e expedientes administrativos",
+        "Projetos de natureza administrativa: planejamento, implantação, acompanhamento e monitoramento",
+        "Apoio a comissões, grupos de trabalho e atividades institucionais",
+        "Organização, controle e recuperação de informações institucionais"
+      ]},
+      {h:"Atendimento ao Público e Comunicação Institucional", items:[
+        "Atendimento ao público interno e externo",
+        "Técnicas de atendimento, acolhimento, escuta ativa e orientação ao usuário",
+        "Comunicação institucional",
+        "Prestação de informações e encaminhamento de demandas",
+        "Orientações sobre tramitação documental e procedimentos administrativos",
+        "Relações interpessoais e postura profissional",
+        "Comunicação escrita e verbal no ambiente institucional"
+      ]},
+      {h:"Ferramentas e Sistemas Aplicados ao Trabalho Técnico-Legislativo", items:[
+        "Editores de texto e recursos de formatação documental",
+        "Planilhas eletrônicas aplicadas ao controle de documentos e informações",
+        "Correio eletrônico institucional",
+        "Ferramentas digitais aplicadas à rotina administrativa",
+        "Sistemas informatizados de protocolo, gestão documental e tramitação legislativa",
+        "Pesquisa, consulta e acompanhamento de processos e proposições",
+        "Controle eletrônico de documentos e geração de relatórios"
+      ]}
+    ]
+  },
+  {
+    id:"legislacao", name:"Legislação e Ética no Serviço Público", pts:5, color:"var(--amber)", hex:"#C08829", priority:"MÉDIA (interna = alto retorno)",
+    topics:[
+      {h:"Legislação aplicada ao serviço público", items:[
+        "Lei Federal nº 13.709/2018 — LGPD",
+        "Lei Federal nº 12.527/2011 — Lei de Acesso à Informação (LAI)"
+      ]},
+      {h:"Ética no serviço público", items:[
+        "Ética e função pública",
+        "Ética e moral: definição e distinção",
+        "Valores, virtude, honestidade, integridade, decoro e zelo no serviço público",
+        "Ética, democracia, cidadania e o papel do servidor público"
+      ]},
+      {h:"Princípios da Administração Pública aplicados à ética", items:[
+        "Princípios da legalidade, impessoalidade, moralidade, publicidade e eficiência",
+        "Aplicação dos princípios éticos na Administração Pública"
+      ]},
+      {h:"Legislação Interna da ALECE (exclusiva da banca — poucos concorrentes dominam)", items:[
+        "Constituição do Estado do Ceará: Poder Legislativo Estadual, organização, competências e funcionamento",
+        "Lei Estadual nº 9.826/1974 — Estatuto dos Funcionários Públicos Civis do CE",
+        "Lei Estadual nº 17.091/2019 — Plano de Cargos, Carreira e Remuneração da ALECE",
+        "Resolução nº 546/2006 — Código de Ética e Decoro Parlamentar",
+        "Resolução nº 751/2022 — Regimento Interno da ALECE",
+        "Resolução da ALECE nº 780/2025 — Estrutura Organizacional",
+        "Resolução nº 783/2026 — Código de Ética e Conduta dos Servidores da ALECE"
+      ]}
+    ]
+  },
+  {
+    id:"portugues", name:"Língua Portuguesa", pts:10, color:"var(--teal)", hex:"#3E7C6B", priority:"MÉDIA",
+    topics:[
+      {h:"Leitura e interpretação textual", items:[
+        "Leitura, compreensão e interpretação de textos",
+        "Estruturação do texto e dos parágrafos",
+        "Articulação do texto: pronomes e expressões referenciais, nexos e operadores sequenciais",
+        "Significação contextual de palavras e expressões",
+        "Equivalência e transformação de estruturas",
+        "Linguagem verbal e não verbal: ícone, índice e símbolo",
+        "Modalizadores discursivos"
+      ]},
+      {h:"Sintaxe e construção frasal", items:[
+        "Sintaxe: processos de coordenação e subordinação",
+        "Emprego de tempos e modos verbais",
+        "Pontuação",
+        "Concordância nominal e verbal",
+        "Regência nominal e verbal",
+        "Pronomes: emprego, formas de tratamento e colocação",
+        "Sintaxe do período simples e composto"
+      ]},
+      {h:"Morfologia e estrutura das palavras", items:[
+        "Estrutura e formação de palavras",
+        "Funções das classes de palavras",
+        "Flexão nominal e verbal"
+      ]},
+      {h:"Norma-padrão da língua portuguesa", items:[
+        "Ortografia oficial",
+        "Acentuação gráfica"
+      ]}
+    ]
+  },
+  {
+    id:"raciocinio", name:"Raciocínio Lógico", pts:5, color:"#6B5B95", priority:"BAIXA (manutenção)",
+    topics:[
+      {h:"Estruturas lógicas e dedução", items:[
+        "Estrutura lógica de relações arbitrárias entre pessoas, lugares, objetos ou eventos fictícios",
+        "Dedução de novas informações a partir das relações fornecidas",
+        "Avaliação das condições utilizadas para estabelecer a estrutura lógica das relações apresentadas"
+      ]},
+      {h:"Compreensão e análise lógica de situações-problema", items:[
+        "Compreensão e análise da lógica de uma situação",
+        "Raciocínio verbal",
+        "Raciocínio matemático",
+        "Raciocínio sequencial",
+        "Orientação espacial e temporal",
+        "Formação de conceitos",
+        "Discriminação de elementos"
+      ]},
+      {h:"Operações lógicas e resolução de problemas", items:[
+        "Operações com conjuntos",
+        "Raciocínio lógico envolvendo problemas aritméticos",
+        "Raciocínio lógico envolvendo problemas geométricos",
+        "Raciocínio lógico envolvendo problemas matriciais"
+      ]}
+    ]
+  }
+];
+
+const WEEKS = [
+  {
+    tag:"Fase 1 · Diagnóstico e fundação", title:"Semana 1", dates:"22 a 28 de julho",
+    tags:["Específicos: prioridade máxima","Discursiva: iniciar"],
+    body:`
+      <ul>
+        <li><b>Dia 1–2:</b> monte o painel, leia o edital verticalizado por cima (mapa geral) e faça um diagnóstico curto — 10 a 15 questões de Conhecimentos Específicos só para saber seu ponto de partida.</li>
+        <li><b>Foco dos microblocos:</b> Redação Oficial e Revisão de Documentos + Gestão Documental, Arquivologia e Protocolo — são densos, decoreba, e caem muito em bancas de nível médio.</li>
+        <li>Reserve 1 microbloco/dia (10–15 min) só para Legislação Interna da ALECE (Regimento Interno, Estrutura Organizacional, Código de Ética) — é exclusiva da banca e a maioria dos concorrentes não estuda a fundo.</li>
+        <li><b>Discursiva:</b> 2x na semana, treine só 1 parágrafo por vez (não o texto inteiro) para fixar a estrutura antes de escrever completo.</li>
+      </ul>`
+  },
+  {
+    tag:"Fase 2 · Consolidação", title:"Semana 2", dates:"29 de julho a 4 de agosto",
+    tags:["Específicos: continuar","Discursiva: 1 texto completo"],
+    body:`
+      <ul>
+        <li><b>Foco:</b> Processo Legislativo e Organização do Poder Legislativo + Administração Pública e Serviços Administrativos.</li>
+        <li>Comece a revisão espaçada (24h / 7 dias) do que já viu na Semana 1 — 10 min por dia em flashcards ou no próprio painel.</li>
+        <li><b>Discursiva:</b> escreva 1 texto completo de 20 a 30 linhas nesta semana e corrija com o checklist da aba Discursiva.</li>
+        <li>Matérias gerais (Português, Raciocínio Lógico, Legislação/Ética geral): 1 microbloco por dia, em rodízio — foco no que mais cai (concordância, regência, crase, RLM básico) só para manter a base e não zerar.</li>
+      </ul>`
+  },
+  {
+    tag:"Fase 3 · Reta final de conteúdo", title:"Semana 3", dates:"5 a 11 de agosto",
+    tags:["Fechar Específicos","1º simulado geral","Discursiva: 2 textos"],
+    body:`
+      <ul>
+        <li>Feche os últimos blocos de Específicos: Atendimento ao Público e Comunicação Institucional + Ferramentas e Sistemas Aplicados ao Trabalho Técnico-Legislativo.</li>
+        <li>No fim de semana, faça 1 simulado geral (todas as disciplinas, tempo cronometrado) para sentir o ritmo dos 4h de prova.</li>
+        <li><b>Discursiva:</b> 2 textos completos, priorizando temas de ética pública, transparência (LGPD/LAI) e atendimento ao cidadão — os mais prováveis para "atualidades".</li>
+        <li>Revisão ativa diária (10–15 min): recall dos tópicos já marcados no painel, sem reler tudo — só o que ainda não "gruda".</li>
+      </ul>`
+  },
+  {
+    tag:"Fase 4 · Revisão final", title:"Semana 4", dates:"12 a 16 de agosto",
+    tags:["Sem conteúdo novo","Só revisão leve"],
+    body:`
+      <ul>
+        <li>Nenhum conteúdo novo a partir daqui — só revisão do que já foi visto.</li>
+        <li>Releia resumos e itens marcados de Conhecimentos Específicos (é 60% da nota — é ali que a revisão final rende mais).</li>
+        <li>Reforce a legislação interna da ALECE e a estrutura da redação oficial — alto retorno, fácil de revisar rápido.</li>
+        <li><b>13–15/08:</b> reduza a carga, durma bem, organize documentos e material da prova.</li>
+        <li><b>16/08:</b> dia da prova. Confie no painel — você já cobriu o que mais pesa.</li>
+      </ul>`
+  }
+];
+
+/* ---------- render peso bar ---------- */
+function renderPesoBar(){
+  const total = DISCIPLINES.reduce((s,d)=>s+d.pts,0) + 20; // +20 discursiva
+  const bar = document.getElementById('pesoBar');
+  const legend = document.getElementById('pesoLegend');
+  const items = [...DISCIPLINES.map(d=>({name:d.name,pts:d.pts,hex:d.hex})), {name:"Discursiva (Redação)",pts:20,hex:"#A6402F"}];
+  items.sort((a,b)=>b.pts-a.pts);
+  bar.innerHTML = items.map(it=>{
+    const pct = (it.pts/total*100).toFixed(1);
+    return `<div class="peso-seg" style="width:${pct}%; background:${it.hex};" title="${it.name} — ${it.pts} pts">${pct>7?it.pts+' pts':''}</div>`;
+  }).join('');
+  legend.innerHTML = items.map(it=>`<span><span class="dot" style="background:${it.hex}"></span>${it.name} — ${it.pts} pts</span>`).join('');
+}
+
+/* ---------- points table ---------- */
+function renderPointsTable(){
+  const rows = [
+    ["Conhecimentos Específicos","30 questões","peso 2,0","60 pts"],
+    ["Discursiva (Redação)","1 tema","20 a 30 linhas","20 pts"],
+    ["Língua Portuguesa","10 questões","peso 1,0","10 pts"],
+    ["Legislação e Ética no Serviço Público","5 questões","peso 1,0","5 pts"],
+    ["Raciocínio Lógico","5 questões","peso 1,0","5 pts"],
+  ];
+  const el = document.getElementById('pointsTable');
+  el.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:13px;">
+    <tbody>
+    ${rows.map(r=>`<tr style="border-top:1px dashed var(--line);">
+      <td style="padding:7px 4px; font-weight:600; color:var(--navy);">${r[0]}</td>
+      <td style="padding:7px 4px; color:var(--muted);">${r[1]}</td>
+      <td style="padding:7px 4px; color:var(--muted);">${r[2]}</td>
+      <td style="padding:7px 4px; text-align:right; font-weight:700;">${r[3]}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+/* ---------- storage ---------- */
+const STORE_KEY = "alece_painel_progress_v1";
+function loadState(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
+function saveState(state){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+let state = loadState();
+
+function itemId(discId, topicIdx, itemIdx){ return `${discId}__${topicIdx}__${itemIdx}`; }
+
+/* ---------- render disciplines ---------- */
+function renderDisciplines(){
+  const container = document.getElementById('disciplines');
+  container.innerHTML = DISCIPLINES.map((d,di)=>{
+    const totalItems = d.topics.reduce((s,t)=>s+t.items.length,0);
+    return `
+    <div class="disc" id="disc-${d.id}">
+      <div class="disc-head" onclick="toggleDisc('${d.id}')">
+        <div class="disc-title">
+          <span class="badge" style="background:${d.hex}">${d.pts} pts</span>
+          <span class="disc-name">${d.name}</span>
+        </div>
+        <div class="disc-progress">
+          <span class="disc-pts" id="pct-${d.id}">0/${totalItems}</span>
+          <div class="bar-track"><div class="bar-fill" id="bar-${d.id}" style="width:0%; background:${d.hex};"></div></div>
+          <span class="chev">▾</span>
+        </div>
+      </div>
+      <div class="disc-body">
+        ${d.topics.map((t,ti)=>`
+          <div class="topic">
+            <div class="topic-h">${t.h}</div>
+            ${t.items.map((it,ii)=>{
+              const id = itemId(d.id,ti,ii);
+              const checked = state[id] ? 'checked' : '';
+              return `<div class="sub-item ${state[id]?'done':''}" id="row-${id}">
+                <input type="checkbox" id="cb-${id}" ${checked} onchange="toggleItem('${d.id}','${id}')">
+                <label for="cb-${id}">${it}</label>
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  DISCIPLINES.forEach(d=>updateDiscProgress(d.id));
+  updateDashboard();
+}
+
+function toggleDisc(id){
+  document.getElementById('disc-'+id).classList.toggle('open');
+}
+
+function toggleItem(discId, id){
+  state[id] = !state[id];
+  saveState(state);
+  document.getElementById('row-'+id).classList.toggle('done', state[id]);
+  updateDiscProgress(discId);
+  updateDashboard();
+}
+
+function updateDiscProgress(discId){
+  const d = DISCIPLINES.find(x=>x.id===discId);
+  let total=0, done=0;
+  d.topics.forEach((t,ti)=>t.items.forEach((it,ii)=>{
+    total++;
+    if(state[itemId(discId,ti,ii)]) done++;
+  }));
+  const pct = total? Math.round(done/total*100) : 0;
+  document.getElementById('pct-'+discId).textContent = `${done}/${total}`;
+  document.getElementById('bar-'+discId).style.width = pct+'%';
+}
+
+function updateDashboard(){
+  let total=0, done=0, espTotal=0, espDone=0;
+  DISCIPLINES.forEach(d=>{
+    d.topics.forEach((t,ti)=>t.items.forEach((it,ii)=>{
+      total++;
+      const c = !!state[itemId(d.id,ti,ii)];
+      if(c) done++;
+      if(d.id==='especificos'){ espTotal++; if(c) espDone++; }
+    }));
+  });
+  const overallPct = total? Math.round(done/total*100):0;
+  const espPct = espTotal? Math.round(espDone/espTotal*100):0;
+  document.getElementById('overallPct').textContent = overallPct+'%';
+  document.getElementById('overallBar').style.width = overallPct+'%';
+  document.getElementById('especificosPct').textContent = espPct+'%';
+  document.getElementById('especificosBar').style.width = espPct+'%';
+}
+
+function resetAll(){
+  if(confirm('Isso vai apagar todo o progresso marcado no painel. Confirmar?')){
+    state = {};
+    saveState(state);
+    renderDisciplines();
+  }
+}
+
+/* ---------- weeks ---------- */
+function renderWeeks(){
+  const el = document.getElementById('weeks');
+  el.innerHTML = WEEKS.map((w,i)=>`
+    <div class="week ${i===0?'open':''}" id="week-${i}">
+      <div class="week-head" onclick="toggleWeek(${i})">
+        <div>
+          <div class="week-tag">${w.tag}</div>
+          <div class="week-title">${w.title} <span class="week-dates">· ${w.dates}</span></div>
+        </div>
+        <span class="chev">▾</span>
+      </div>
+      <div class="week-body">
+        <div class="pill-row">${w.tags.map(t=>`<span class="pill ${t.includes('Específicos')||t.includes('prioridade')?'hi':''}">${t}</span>`).join('')}</div>
+        ${w.body}
+      </div>
+    </div>
+  `).join('');
+}
+function toggleWeek(i){ document.getElementById('week-'+i).classList.toggle('open'); }
+
+/* ---------- countdown ---------- */
+function renderCountdown(){
+  const now = new Date();
+  const diff = Math.ceil((EXAM_DATE - now) / (1000*60*60*24));
+  document.getElementById('daysLeft').textContent = diff > 0 ? diff : '0';
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- init ---------- */
+renderPesoBar();
+renderPointsTable();
+renderDisciplines();
+renderWeeks();
+renderCountdown();
+</script>
+</body>
+</html>
